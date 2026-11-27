@@ -1,24 +1,28 @@
 import React, { useMemo, useState } from 'react';
-import { Layers, Search, X } from 'lucide-react';
+import { ChevronDown, Layers, Search, X } from 'lucide-react';
 import {
   CLUBS,
   NOMINEES,
-  POSITIONS,
   type Club,
   type Position,
 } from './data/nominees';
 import { FlipCard } from './components/FlipCard';
 
+type SortOption = 'order' | 'name-asc' | 'year-desc' | 'year-asc' | 'achievements';
+
+const ORDERED_POSITIONS: Position[] = ['Thủ môn', 'Hậu vệ', 'Tiền vệ', 'Tiền đạo'];
+
 export default function App() {
   const [selectedClub, setSelectedClub] = useState<'ALL' | Club>('ALL');
   const [selectedPosition, setSelectedPosition] = useState<'ALL' | Position>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<SortOption>('order');
   const [flippedIds, setFlippedIds] = useState<Set<number>>(() => new Set());
   const [bannerError, setBannerError] = useState(false);
 
   const filteredNominees = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return NOMINEES.filter((nominee) => {
+    const filtered = NOMINEES.filter((nominee) => {
       if (selectedClub !== 'ALL' && nominee.club !== selectedClub) return false;
       if (selectedPosition !== 'ALL' && nominee.position !== selectedPosition) return false;
       if (!q) return true;
@@ -31,12 +35,31 @@ export default function App() {
       );
       return inName || inClub || inPos || inYear || inAchievements;
     });
-  }, [selectedClub, selectedPosition, searchQuery]);
+
+    const sorted = [...filtered];
+    if (sortBy === 'name-asc') {
+      sorted.sort((a, b) => {
+        const lastA = a.name.split(' ').pop() ?? a.name;
+        const lastB = b.name.split(' ').pop() ?? b.name;
+        return lastA.localeCompare(lastB, 'vi') || a.name.localeCompare(b.name, 'vi');
+      });
+    } else if (sortBy === 'year-desc') {
+      sorted.sort((a, b) => b.birthYear - a.birthYear || a.id - b.id);
+    } else if (sortBy === 'year-asc') {
+      sorted.sort((a, b) => a.birthYear - b.birthYear || a.id - b.id);
+    } else if (sortBy === 'achievements') {
+      sorted.sort((a, b) => b.achievements.length - a.achievements.length || a.id - b.id);
+    } else {
+      sorted.sort((a, b) => a.id - b.id);
+    }
+    return sorted;
+  }, [selectedClub, selectedPosition, searchQuery, sortBy]);
 
   const hasActiveFilters =
     selectedClub !== 'ALL' ||
     selectedPosition !== 'ALL' ||
-    searchQuery.trim().length > 0;
+    searchQuery.trim().length > 0 ||
+    sortBy !== 'order';
 
   const handleToggleFlip = (id: number) => {
     setFlippedIds((prev) => {
@@ -54,6 +77,7 @@ export default function App() {
     setSelectedClub('ALL');
     setSelectedPosition('ALL');
     setSearchQuery('');
+    setSortBy('order');
   };
 
   return (
@@ -119,101 +143,116 @@ export default function App() {
           </div>
 
           {/* Filter & Search Toolbar */}
-          <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            {/* Club Segmented Control */}
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#EAE6E1] bg-white p-3.5 shadow-[0_2px_10px_-4px_rgba(30,16,36,0.06)] lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:px-5 lg:py-4">
+            {/* Position Segmented Control */}
             <div
               role="group"
-              aria-label="Lọc theo câu lạc bộ"
-              className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#EAE0EA] bg-white p-1.5"
+              aria-label="Lọc theo vị trí thi đấu"
+              className="flex flex-wrap items-center gap-1 rounded-xl bg-[#F3F1EC] p-1.5"
             >
               <button
                 type="button"
-                onClick={() => setSelectedClub('ALL')}
-                className={`min-h-[36px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8187E] ${
-                  selectedClub === 'ALL'
-                    ? 'bg-gradient-to-r from-[#4A1754] via-[#9D166C] to-[#D21D83] text-white shadow-sm'
-                    : 'text-[#523D58] hover:bg-[#FAF3FA] hover:text-[#1E1024]'
+                onClick={() => setSelectedPosition('ALL')}
+                className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm transition-all whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8187E] ${
+                  selectedPosition === 'ALL'
+                    ? 'bg-white font-semibold text-[#181615] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+                    : 'font-medium text-[#5A554F] hover:text-[#181615]'
                 }`}
               >
-                Tất cả ({NOMINEES.length})
+                Tất cả{' '}
+                <span className="font-normal text-[#87817A]">({NOMINEES.length})</span>
               </button>
-              {CLUBS.map((club) => {
-                const count = NOMINEES.filter((n) => n.club === club).length;
-                const active = selectedClub === club;
+              {ORDERED_POSITIONS.map((pos) => {
+                const count = NOMINEES.filter((n) => n.position === pos).length;
+                const active = selectedPosition === pos;
                 return (
                   <button
-                    key={club}
+                    key={pos}
                     type="button"
-                    onClick={() => setSelectedClub(club)}
-                    className={`min-h-[36px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8187E] ${
+                    onClick={() => setSelectedPosition(pos)}
+                    className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm transition-all whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8187E] ${
                       active
-                        ? 'bg-gradient-to-r from-[#4A1754] via-[#9D166C] to-[#D21D83] text-white shadow-sm'
-                        : 'text-[#523D58] hover:bg-[#FAF3FA] hover:text-[#1E1024]'
+                        ? 'bg-white font-semibold text-[#181615] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+                        : 'font-medium text-[#5A554F] hover:text-[#181615]'
                     }`}
                   >
-                    {club} ({count})
+                    {pos}{' '}
+                    <span className="font-normal text-[#87817A]">({count})</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Position Filters + Search Input */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div
-                role="group"
-                aria-label="Lọc theo vị trí thi đấu"
-                className="flex flex-wrap items-center gap-1 rounded-xl border border-[#EAE0EA] bg-white p-1.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedPosition('ALL')}
-                  className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    selectedPosition === 'ALL'
-                      ? 'bg-[#F5E6F3] font-semibold text-[#8F1563]'
-                      : 'text-[#5D4963] hover:text-[#1E1024]'
-                  }`}
-                >
-                  Mọi vị trí
-                </button>
-                {POSITIONS.map((pos) => (
-                  <button
-                    key={pos}
-                    type="button"
-                    onClick={() => setSelectedPosition(pos)}
-                    className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      selectedPosition === pos
-                        ? 'bg-[#F5E6F3] font-semibold text-[#8F1563]'
-                        : 'text-[#5D4963] hover:text-[#1E1024]'
-                    }`}
-                  >
-                    {pos}
-                  </button>
-                ))}
-              </div>
-
-              <div className="relative min-w-[230px]">
+            {/* Search Input + Club Select + Sort Select */}
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap lg:gap-3">
+              {/* Search Box */}
+              <div className="relative flex-1 sm:min-w-[210px] lg:w-[230px] lg:flex-none">
                 <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C7492]"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6F6A64]"
                   aria-hidden="true"
                 />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm cầu thủ, thành tích..."
-                  aria-label="Tìm kiếm ứng viên theo tên hoặc thành tích"
-                  className="h-[46px] w-full rounded-xl border border-[#EAE0EA] bg-white pl-10 pr-9 text-sm text-[#1E1024] placeholder:text-[#8E7894] transition-colors focus:border-[#C8187E] focus:outline-none focus:ring-2 focus:ring-[#C8187E]/20"
+                  placeholder="Tìm tên, CLB, thành tích..."
+                  aria-label="Tìm kiếm ứng viên theo tên, CLB hoặc thành tích"
+                  className="h-[44px] w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F7] pl-10 pr-8 text-sm text-[#181615] placeholder:text-[#96918A] transition-colors focus:border-[#C8187E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C8187E]/15"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Xóa từ khóa tìm kiếm"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#7C6582] hover:bg-[#FAF3FA] hover:text-[#1E1024]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#78726B] hover:bg-[#EFECE6] hover:text-[#181615]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 )}
+              </div>
+
+              {/* Club Dropdown */}
+              <div className="relative sm:min-w-[190px]">
+                <select
+                  value={selectedClub}
+                  onChange={(e) => setSelectedClub(e.target.value as 'ALL' | Club)}
+                  aria-label="Lọc theo câu lạc bộ"
+                  className="h-[44px] w-full appearance-none rounded-xl border border-[#E5E2DC] bg-[#FAF9F7] pl-3.5 pr-9 text-sm font-medium text-[#181615] transition-colors focus:border-[#C8187E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C8187E]/15"
+                >
+                  <option value="ALL">Tất cả câu lạc bộ</option>
+                  {CLUBS.map((club) => {
+                    const count = NOMINEES.filter((n) => n.club === club).length;
+                    return (
+                      <option key={club} value={club}>
+                        {club} ({count})
+                      </option>
+                    );
+                  })}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4A4641]"
+                  aria-hidden="true"
+                />
+              </div>
+
+              {/* Sort Dropdown */}
+              <div className="relative sm:min-w-[195px]">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  aria-label="Sắp xếp danh sách ứng viên"
+                  className="h-[44px] w-full appearance-none rounded-xl border border-[#E5E2DC] bg-[#FAF9F7] pl-3.5 pr-9 text-sm font-medium text-[#181615] transition-colors focus:border-[#C8187E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C8187E]/15"
+                >
+                  <option value="order">Thứ tự đề cử (1–{NOMINEES.length})</option>
+                  <option value="name-asc">Tên cầu thủ (A–Z)</option>
+                  <option value="year-desc">Năm sinh (Trẻ nhất)</option>
+                  <option value="year-asc">Năm sinh (Kinh nghiệm nhất)</option>
+                  <option value="achievements">Nhiều thành tích nhất</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4A4641]"
+                  aria-hidden="true"
+                />
               </div>
             </div>
           </div>
