@@ -56,7 +56,7 @@ export const FlipCard: React.FC<FlipCardProps> = ({
       onKeyDown={handleKeyDown}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="flip-scene group relative h-[476px] w-full cursor-pointer select-none rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8187E] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAF7FA]"
+      className="flip-scene group relative h-[380px] w-full cursor-pointer select-none rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8187E] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAF7FA] sm:h-[430px] md:h-[476px]"
       style={
         {
           '--gx': `${tilt.gx}%`,
@@ -107,14 +107,14 @@ export const FlipCard: React.FC<FlipCardProps> = ({
             </svg>
 
             {/* Top index number */}
-            <div className="relative z-20 flex items-start justify-between px-5 pt-5">
-              <span className="font-display text-4xl font-extrabold italic leading-none tracking-tight text-white drop-shadow-sm tabular-nums">
+            <div className="relative z-20 flex items-start justify-between px-4 pt-4 sm:px-5 sm:pt-5">
+              <span className="font-display text-3xl font-extrabold italic leading-none tracking-tight text-white drop-shadow-sm tabular-nums sm:text-4xl">
                 {nominee.id}
               </span>
             </div>
 
             {/* Player Studio Cutout Portrait Stage */}
-            <div className="pointer-events-none absolute inset-x-0 top-10 bottom-[90px] z-10 flex items-end justify-center px-3">
+            <div className="pointer-events-none absolute inset-x-0 top-3 bottom-[70px] z-10 flex items-end justify-center px-1 sm:top-8 sm:bottom-[84px] sm:px-3 md:top-10 md:bottom-[90px]">
               {!imgError ? (
                 <img
                   src={nominee.photo}
@@ -139,13 +139,13 @@ export const FlipCard: React.FC<FlipCardProps> = ({
             </div>
 
             {/* Lower Measured Contrast Scrim + Editorial Typography & Action Rail */}
-            <div className="relative z-20 mt-auto bg-gradient-to-t from-[#6A0A35] via-[#8F1048]/88 via-60% to-transparent px-5 pb-5 pt-16">
+            <div className="relative z-20 mt-auto bg-gradient-to-t from-[#6A0A35] via-[#8F1048]/88 via-60% to-transparent px-4 pb-4 pt-12 sm:px-5 sm:pb-5 sm:pt-16">
               <div className="text-center">
-                <h3 className="text-[24px] font-bold leading-tight tracking-tight text-white drop-shadow-sm">
+                <h3 className="text-[22px] font-bold leading-tight tracking-tight text-white drop-shadow-sm sm:text-[24px]">
                   {nominee.name}
                 </h3>
 
-                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs text-white/90 tabular-nums">
+                <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs text-white/90 tabular-nums sm:mt-1.5">
                   <span>Năm sinh: {nominee.birthYear}</span>
                   <span aria-hidden="true" className="text-white/50">·</span>
                   <span>{nominee.position}</span>
@@ -155,7 +155,7 @@ export const FlipCard: React.FC<FlipCardProps> = ({
               </div>
 
               {/* Bottom action rail */}
-              <div className="mt-4 flex items-center justify-center border-t border-white/20 pt-3 text-xs">
+              <div className="mt-3 flex items-center justify-center border-t border-white/20 pt-2.5 text-xs sm:mt-4 sm:pt-3">
                 <span className="inline-flex items-center gap-1.5 font-medium text-white/95 transition-colors group-hover:text-[#FDE68A]">
                   <RotateCw
                     className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-90"
@@ -168,16 +168,16 @@ export const FlipCard: React.FC<FlipCardProps> = ({
           </div>
 
           {/* BACK FACE */}
-          <div className="flip-face flip-face-back card-back-gradient card-elevated overflow-hidden rounded-2xl border border-[#F5C428]/30 p-6 text-white flex flex-col justify-between">
+          <div className="flip-face flip-face-back card-back-gradient card-elevated overflow-hidden rounded-2xl border border-[#F5C428]/30 p-4 text-white flex flex-col justify-between sm:p-6">
             <div className="card-glare absolute inset-0 rounded-2xl" aria-hidden="true" />
 
             {/* Header block on back */}
-            <div className="relative z-10">
-              <h3 className="text-xl font-bold leading-snug tracking-tight text-white">
+            <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+              <h3 className="text-lg font-bold leading-snug tracking-tight text-white sm:text-xl">
                 {nominee.name}
               </h3>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white tabular-nums">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white tabular-nums sm:mt-1.5">
                 <span>CLB {nominee.club}</span>
                 <span aria-hidden="true" className="text-white/50">·</span>
                 <span>{nominee.position}</span>
@@ -185,20 +185,20 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                 <span>Năm sinh: {nominee.birthYear}</span>
               </div>
 
-              <div className="mt-4 border-t border-white/20 pt-4">
+              <div className="mt-3 flex min-h-0 flex-1 flex-col border-t border-white/20 pt-3 sm:mt-4 sm:pt-4">
                 <p className="text-xs font-semibold tracking-wide text-white">
                   Thành tích nổi bật 2026
                 </p>
 
-                <ul className="mt-3 space-y-2.5">
+                <ul className="mt-2 space-y-1.5 overflow-y-auto pr-1 sm:mt-3 sm:space-y-2.5">
                   {nominee.achievements.map((item, idx) => (
                     <li
                       key={`${nominee.id}-ach-${idx}`}
-                      className="flex items-start gap-2.5 text-[13.5px] leading-snug text-white"
+                      className="flex items-start gap-2 text-[12.5px] leading-snug text-white sm:gap-2.5 sm:text-[13.5px]"
                     >
                       {item.tier === 'individual' ? (
                         <Award
-                          className="mt-0.5 h-4 w-4 shrink-0 text-white"
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white sm:h-4 sm:w-4"
                           aria-hidden="true"
                         />
                       ) : item.tier === 'champion' ? (
@@ -209,7 +209,7 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                       ) : (
                         <span
                           aria-hidden="true"
-                          className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 bg-white/80"
+                          className="mt-[6px] h-1.5 w-1.5 shrink-0 rotate-45 bg-white/80 sm:mt-[7px]"
                         />
                       )}
                       <span
@@ -228,7 +228,7 @@ export const FlipCard: React.FC<FlipCardProps> = ({
             </div>
 
             {/* Footer rail on back */}
-            <div className="relative z-10 flex items-center justify-center border-t border-white/20 pt-3.5 text-xs">
+            <div className="relative z-10 mt-2 flex items-center justify-center border-t border-white/20 pt-2.5 text-xs sm:mt-0 sm:pt-3.5">
               <span className="inline-flex items-center gap-1.5 font-medium text-white transition-opacity group-hover:opacity-80">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Mặt trước</span>
