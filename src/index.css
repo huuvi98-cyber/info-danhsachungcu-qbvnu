@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+}
+
+/* 3D Flip Card Architecture */
+.flip-scene {
+  perspective: 1400px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Standout vibrant pink-crimson gradient card shell */
+.card-front-gradient {
+  background:
+    radial-gradient(circle at 82% 22%, rgba(255, 82, 160, 0.45) 0%, rgba(255, 82, 160, 0) 52%),
+    radial-gradient(circle at 18% 82%, rgba(255, 46, 136, 0.42) 0%, rgba(255, 46, 136, 0) 54%),
+    linear-gradient(142deg, #8E1144 0%, #BD1858 38%, #E11D6E 74%, #FF338C 100%);
+}
+
+.card-back-gradient {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(225, 29, 72, 0.42) 0%, rgba(225, 29, 72, 0) 52%),
+    radial-gradient(circle at 12% 92%, rgba(126, 34, 206, 0.36) 0%, rgba(126, 34, 206, 0) 54%),
+    linear-gradient(148deg, #9F1239 0%, #7A1146 48%, #471158 82%, #2E0D46 100%);
+}
+
+/* Specular foil glare driven by pointer coordinates */
+.card-glare {
+  pointer-events: none;
+  background: radial-gradient(
+    360px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 240, 249, 0.24) 0%,
+    rgba(245, 196, 40, 0.1) 28%,
+    rgba(255, 255, 255, 0) 68%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.flip-scene:hover .card-glare {
+  opacity: 1;
+}
+
+/* Outer glowing aura on hover */
+.card-elevated {
+  box-shadow:
+    0 14px 32px -12px rgba(70, 22, 74, 0.28),
+    0 4px 12px -4px rgba(157, 22, 108, 0.16);
+  transition: box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flip-scene:hover .card-elevated {
+  box-shadow:
+    0 24px 48px -14px rgba(157, 22, 108, 0.42),
+    0 10px 24px -8px rgba(70, 22, 74, 0.3),
+    0 0 0 1px rgba(245, 196, 40, 0.38);
+}
+
+/* Official Cover Banner Motion: Clean SGGP-style upward-diagonal sweep toward the golden ball */
+@keyframes coverTitleSweepUp {
+  0% {
+    opacity: 0;
+    transform: translate(-6.5%, 7.5%);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(0%, 0%);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(0.75%, -0.55%);
+  }
+  91% {
+    opacity: 0;
+    transform: translate(1.4%, -1%);
+  }
+  92% {
+    opacity: 0;
+    transform: translate(-6.5%, 7.5%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-6.5%, 7.5%);
+  }
+}
+
+.cover-title-motion {
+  animation: coverTitleSweepUp 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card-inner {
+    transition: transform 0.01ms linear;
+  }
+  .card-glare {
+    display: none;
+  }
+  .cover-title-motion {
+    animation: none !important;
+  }
+}
